@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" class="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知识整理-UE-编译和执行 — Hx&#39;s blog</title>
+  <meta name="description" content="项目目录 《InsideUE4》基础概念 - 知乎 unreal 引擎术语指南 | unreal 5.6 文档指南 | Epic 开发者社区 Config:配置文件。 Content:平常最常用到，所有的资源和蓝图等都放在该目录里。 Source：代码文件。 Binaries:存放编译生成的结果二进制文件。该目录可以g…">
+  <meta name="theme-color" content="#fbfaf7">
+  
+  <meta property="og:title" content="知识整理-UE-编译和执行 — Hx&#39;s blog">
+  <meta property="og:description" content="项目目录 《InsideUE4》基础概念 - 知乎 unreal 引擎术语指南 | unreal 5.6 文档指南 | Epic 开发者社区 Config:配置文件。 Content:平常最常用到，所有的资源和蓝图等都放在该目录里。 Source：代码文件。 Binaries:存放编译生成的结果二进制文件。该目录可以g…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hx&#39;s blog">
+  <meta property="og:url" content="https://huangxinhere.github.io/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-%E7%BC%96%E8%AF%91%E5%92%8C%E6%89%A7%E8%A1%8C/">
+  
+  <meta property="article:published_time" content="2026-12-13T16:00:00.000Z"><meta property="article:modified_time" content="2026-12-14T10:00:07.226Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://huangxinhere.github.io/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-%E7%BC%96%E8%AF%91%E5%92%8C%E6%89%A7%E8%A1%8C/">
+  
+  
+  
+  <link rel="preload" href="/fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/petrona-italic.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="stylesheet" href="/css/style.css?v=549f4330c3fb">
+  
+  <style>:root{--paper:#fbfaf7;--paper-low:#eae1d0;--ink:#342c24;--muted:#6c6052;--accent:#a6402c;--honey:#eccc77;--rule:#e4dfd6;--sans:"Hanken Grotesk", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;--serif:Petrona, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;--container:960px;--prose-width:740px;--profile-width:270px;--about-gap:108px;--toc-width:180px;--article-gap:44px;--body-size:19px;--body-mobile-size:17px;--body-line-height:1.8;--body-mobile-line-height:1.85;--quote-size:21px;--quote-mobile-size:19px;--quote-line-height:1.65;--hero-title-size:clamp(72px, 7.5vw, 96px);--hero-title-mobile-size:clamp(54px, 15vw, 76px);--hero-title-small-size:clamp(48px, 15vw, 58px);--hero-aside-indent:64px;--hero-image-width:min(68vw, 92svh, 980px)}</style>
+  
+  
+  <script type="application/json" id="cosmos-settings">{"labels":{"home":"首页","about":"关于","blog":"文章","archives":"归档","categories":"分类","tags":"标签","all_writing":"所有文章","notes":"随笔","untitled":"无标题","photo":"图片 {number}","explore":"探索","main_navigation":"主导航","open_navigation":"打开导航","close_navigation":"关闭导航","skip_content":"跳至正文","search":"搜索所有文章","clear_search":"清除搜索","search_placeholder":"搜索所有文章…","searching":"正在搜索…","search_found":"找到 {count} 篇文章。","search_truncated":"显示前 {limit} 篇，请添加关键词缩小范围。","search_empty":"没有找到文章，请尝试其他关键词。","search_error":"搜索加载失败，请重试。","retry":"重试","empty":"这里还没有文章。","pagination":"分页","previous":"上一页","next":"下一页","back_blog":"返回文章列表","by":"作者","min_read":"分钟阅读","updated":"更新于","contents":"本页目录","adjacent":"相邻文章","newer":"较新的文章","older":"较早的文章","back_top":"回到顶部","copy":"复制","copy_code":"复制代码","copied":"已复制","code_copied":"代码已复制。","copy_select":"请选中复制","clipboard_error":"剪贴板不可用，请选中代码复制。","contacts":"社交平台与联系方式","email":"邮箱","demo":"示例文章","archive_year":"{year} 年的文章","archive_month":"{year} 年 {month} 月的文章","tag_title":"标签：{tag}","not_found":"页面未找到","not_found_description":"这个页面暂时不存在。","back_home":"返回首页","filter_topics":"按主题筛选文章","search_found_one":"找到 1 篇文章。"},"search":{"enabled":true,"path":"search.json","limit":30},"post":{"back_link":true,"description":true,"author":true,"date":true,"updated":false,"categories":false,"reading_time":true,"toc":true,"toc_depth":3,"toc_numbers":false,"reading_note":"","progress":false,"copy_code":true,"tags":true,"signoff":"","navigation":true,"comments":true},"listing":{"title":"","title_period":false,"categories":false,"counts":true,"excerpts":true,"excerpt_length":90,"date":true,"category":true,"reading_time":false,"aside":"","aside_note":"","signoff":""},"motion":{"enabled":true,"page_transitions":false}}</script>
+  <script defer src="/js/main.js"></script>
+  <script defer src="/js/cosmos-journal.js"></script>
+<style>
+  @font-face {
+    font-family: 'Journal Song';
+    src: local('Source Han Serif SC Regular'), local('SourceHanSerifSC-Regular'), local('Noto Serif SC'), local('NotoSerifSC-Regular');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
+  :root { --reading-font: 'Journal Song', 'Noto Serif SC', 'Songti SC', SimSun, serif; }
+  .index-page .entry p, .entry-meta, .article-body .prose {
+    font-family: var(--reading-font);
+    font-weight: 400;
+  }
+  .article-body .prose em { font-family: inherit; }
+  .index-page .entry p, .index-page .entry-meta {
+    font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif;
+    font-weight: 700;
+  }
+  .article-body .prose blockquote { font-size: 1em; }
+  .site-header.journal-header {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+  }
+  .journal-header .brand {
+    grid-area: 1 / 2;
+    justify-self: center;
+    align-items: center;
+    min-height: 64px;
+    text-align: center;
+  }
+  .journal-search { grid-area: 1 / 3; }
+  .journal-tabs {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: clamp(12px, 3vw, 32px);
+    border-top: 1px solid var(--rule);
+  }
+  .journal-tabs a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-top: 2px;
+    border-bottom: 2px solid transparent;
+    font-size: 14px;
+  }
+  .journal-tabs a:hover, .home-categories a:hover { color: var(--accent); }
+  .journal-tabs a[aria-current] { color: var(--accent); border-bottom-color: currentColor; }
+  .index-heading { padding: 28px 0 12px; }
+  .index-heading h1 { font-size: clamp(28px, 4vw, 36px); }
+  .index-page .index-tools { border: 0; padding: 0; }
+  .journal-columns.with-categories {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 172px;
+    gap: 44px;
+  }
+  .journal-list { min-width: 0; }
+  .home-categories { align-self: start; padding-top: 8px; }
+  .home-categories h2 { font-size: 18px; font-weight: 600; }
+  .home-categories ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  .home-categories summary { display: flex; align-items: baseline; gap: 8px; min-height: 36px; padding: 7px 0; cursor: pointer; font-size: 14px; list-style: none; }
+  .home-categories summary::-webkit-details-marker { display: none; }
+  .home-categories summary::before { content: '›'; width: 10px; flex-shrink: 0; color: var(--muted); }
+  .home-categories details[open] > summary::before { content: '⌄'; }
+  .home-categories summary > span:first-of-type { flex: 1; }
+  .home-categories summary:hover { color: var(--accent); }
+  .home-categories .category-tree .category-tree { margin: 0 0 0 12px; }
+  .home-categories .category-posts { margin: 0 0 8px 18px; }
+  .home-categories .category-posts a { display: block; padding: 5px 0; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .category-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .index-page .index-layout .entry { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px 0; }
+  .index-page .index-layout .entry:has(.entry-cover:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) clamp(78px, 23vw, 150px);
+  }
+  .entry-cover { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 5px; }
+  .index-page .entry h3 { font-size: clamp(19px, 2.5vw, 23px); }
+  .index-page .entry p { margin-top: 5px; }
+  .index-page .entry-meta { margin-top: 7px; }
+  .index-page .entry-arrow { display: none; }
+  .is-post { --container: 1280px; --toc-width: 230px; --article-gap: 72px; }
+  .index-page.without-listing-aside { padding-top: 28px; }
+  .search-collapsible[hidden] { display: none; }
+  .search-collapsible:not([hidden]) { margin-bottom: 24px; }
+  @media (max-width: 720px) {
+    .journal-columns.with-categories { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .home-categories { grid-row: 1; padding-top: 0; }
+    .home-categories > .category-tree { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; margin-top: 2px; }
+    .index-page .index-layout .entry { column-gap: 12px; }
+    .index-page .entry p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  }
+</style>
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Hx's blog" type="application/atom+xml">
+</head>
+<body class="is-post" data-root="/" data-blog="/" data-copy-code="true">
+  
+  <a class="skip-link" href="#main">跳至正文</a>
+  
+
+<header class="site-header shell">
+  <a class="brand" href="/" aria-label="Hx&#39;s blog — 首页"><span class="brand-title"><span>Hx&#39;s blog</span></span></a>
+  <div class="header-actions">
+    <nav id="site-nav" class="site-nav" aria-label="主导航">
+      <a href="/" >首页</a><a href="/categories/" >分类</a><a href="/tags/" >标签</a>
+    </nav>
+    <a class="icon-control" href="/#search" aria-label="搜索所有文章"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
+    <button class="icon-control menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="打开导航"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path class="menu-line menu-line-top" d="M4 8h16"/><path class="menu-line menu-line-bottom" d="M4 16h16"/></svg></button>
+  </div>
+</header>
+
+
+
+  <main id="main" tabindex="-1">
+
+<article class="article-page shell">
+  <header class="article-heading">
+    <a class="link article-back" href="/"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>返回文章列表</a>
+    <h1 data-entry="entry-323032362f31322f31342fe79fa5e8af86e695b4e790862d55452de7bc96e8af91e5928ce689a7e8a18c2f">知识整理-UE-编译和执行</h1>
+    
+    <div class="entry-meta">
+      <span>作者 (●ˇ∀ˇ●)</span>
+      <time datetime="2026-12-13T16:00:00.000Z">2026-12-14</time>
+      
+      
+      <span>4 分钟阅读</span>
+      
+    </div>
+  </header>
+  <div class="article-layout">
+    <aside class="article-margin">
+      <nav class="contents" aria-label="本页目录"><h2>本页目录</h2><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95"><span class="toc-text">项目目录</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BC%96%E8%AF%91%E7%BB%93%E6%9E%84"><span class="toc-text">编译结构</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E7%9B%AE%E6%A0%87%E5%B1%82-target-cs"><span class="toc-text">一、目标层 target.cs</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E6%A8%A1%E5%9D%97%E5%B1%82%EF%BC%9ABuild-cs"><span class="toc-text">二、模块层：Build.cs</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#PublicDependency-%E4%B8%8E-PrivateDependency"><span class="toc-text">PublicDependency 与 PrivateDependency</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E4%BB%A3%E7%A0%81%E5%B1%82-%EF%BC%9A-h-cpp-UHT"><span class="toc-text">三、代码层 ： .h &#x2F; .cpp + UHT</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BC%96%E8%AF%91%E7%B1%BB%E5%9E%8B"><span class="toc-text">编译类型</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%91%BD%E5%90%8D%E7%BA%A6%E5%AE%9A"><span class="toc-text">命名约定</span></a></li></ol></nav>
+      
+    </aside>
+    <div class="article-body">
+      <div class="prose" data-reading-content>
+        
+        <h1 id="项目目录"><a href="#项目目录" class="headerlink" title="项目目录"></a>项目目录</h1><p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/22814098?refer=gameengine">《InsideUE4》基础概念 - 知乎</a></p>
+<p><a target="_blank" rel="noopener" href="https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-terminology?application_version=5.6">unreal 引擎术语指南 | unreal 5.6 文档指南 | Epic 开发者社区</a></p>
+<p><img src="/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-%E7%BC%96%E8%AF%91%E5%92%8C%E6%89%A7%E8%A1%8C/image-20260916102903221.png" alt="image-20260916102903221"></p>
+<ul>
+<li><p><strong>Config</strong>:配置文件。</p>
+</li>
+<li><p><strong>Content</strong>:平常最常用到，所有的资源和蓝图等都放在该目录里。</p>
+</li>
+<li><p><strong>Source</strong>：代码文件。</p>
+</li>
+<li><p><strong>Binaries</strong>:存放编译生成的结果<a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1310728&content_type=Article&match_order=1&q=%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6&zhida_source=entity">二进制文件</a>。该目录可以gitignore,反正每次都会生成。（插件的更新也要同步到这个文件夹下，只放在插件文件夹下是不行的）</p>
+</li>
+<li><p><a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1310728&content_type=Article&match_order=1&q=Intermediate&zhida_source=entity">Intermediate</a></p>
+<p>：中间文件（gitignore），存放着一些临时生成的文件。有：</p>
+<ul>
+<li>Build的中间文件，.obj和<a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1310728&content_type=Article&match_order=1&q=%E9%A2%84%E7%BC%96%E8%AF%91%E5%A4%B4&zhida_source=entity">预编译头</a>等</li>
+<li>UHT预处理生成的.generated.h&#x2F;.cpp文件</li>
+<li>VS.vcxproj项目文件，可通过.uproject文件生成编译生成的Shader文件。</li>
+<li><a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1310728&content_type=Article&match_order=1&q=AssetRegistryCache&zhida_source=entity">AssetRegistryCache</a>：Asset Registry系统的缓存文件，Asset Registry可以简单理解为一个索引了所有uasset资源头信息的注册表。CachedAssetRegistry.bin文件也是如此。</li>
+</ul>
+</li>
+<li><p><a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1310728&content_type=Article&match_order=1&q=DerivedDataCache&zhida_source=entity">DerivedDataCache</a>：“DDC”，存储着引擎针对平台特化后的资源版本。比如同一个图片，针对不同的平台有不同的适合格式，这个时候就可以在不动原始的<a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1310728&content_type=Article&match_order=1&q=uasset&zhida_source=entity">uasset</a>的基础上，比较轻易的再生成不同格式资源版本。gitignore。</p>
+</li>
+<li><p><strong>Saved</strong>：存储自动保存文件，其他配置文件，日志文件，引擎<a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1310728&content_type=Article&match_order=1&q=%E5%B4%A9%E6%BA%83%E6%97%A5%E5%BF%97&zhida_source=entity">崩溃日志</a>，硬件信息，烘培信息数据等。gitignore</p>
+</li>
+</ul>
+<h1 id="编译结构"><a href="#编译结构" class="headerlink" title="编译结构"></a>编译结构</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line">┌──────────────────────────────────────────────────┐</span><br><span class="line">│                   Target.cs                       │</span><br><span class="line">│   “构建什么、在哪个平台、用什么配置”              │</span><br><span class="line">└────────────────────┬─────────────────────────────┘</span><br><span class="line">                     │ UBT 读取</span><br><span class="line">                     ▼</span><br><span class="line">┌──────────────────────────────────────────────────┐</span><br><span class="line">│              模块依赖图 / 构建闭包                │</span><br><span class="line">│  由所有模块的 Build.cs 和依赖关系构成             │</span><br><span class="line">└────────────────────┬─────────────────────────────┘</span><br><span class="line">                     │</span><br><span class="line">        ┌────────────┼────────────┐</span><br><span class="line">        ▼            ▼            ▼</span><br><span class="line">    Module A      Module B      Module C</span><br><span class="line">     Build.cs      Build.cs      Build.cs</span><br><span class="line">        │            │            │</span><br><span class="line">   ┌────┴────┐  ┌────┴────┐  ┌────┴────┐</span><br><span class="line">   │Public   │  │Public   │  │Public   │</span><br><span class="line">   │Private  │  │Private  │  │Private  │</span><br><span class="line">   └─────────┘  └─────────┘  └─────────┘</span><br><span class="line">        │</span><br><span class="line">        ▼</span><br><span class="line">   UHT 扫描反射宏</span><br><span class="line">        │</span><br><span class="line">        ▼</span><br><span class="line">   编译器 / 链接器</span><br><span class="line">        │</span><br><span class="line">        ▼</span><br><span class="line">   可执行文件 / DLL</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">UBT 启动</span><br><span class="line">   │</span><br><span class="line">   ├─&gt; 读取 Target.cs，确定目标类型 / 平台 / 配置</span><br><span class="line">   │</span><br><span class="line">   ├─&gt; 确定该目标要加载的模块集合</span><br><span class="line">   │</span><br><span class="line">   ├─&gt; 对每个模块读取对应的 Build.cs</span><br><span class="line">   │        │</span><br><span class="line">   │        ├─&gt; 收集 Public / Private 源文件</span><br><span class="line">   │        ├─&gt; 根据 PublicDependency / PrivateDependency</span><br><span class="line">   │        │     生成 include paths 和链接依赖</span><br><span class="line">   │        └─&gt; 调用 UHT 处理反射宏</span><br><span class="line">   │</span><br><span class="line">   ├─&gt; 调用平台编译器 / 链接器</span><br><span class="line">   │</span><br><span class="line">   └─&gt; 生成可执行文件 / 动态库</span><br></pre></td></tr></table></figure>
+
+
+
+<h2 id="一、目标层-target-cs"><a href="#一、目标层-target-cs" class="headerlink" title="一、目标层 target.cs"></a>一、目标层 target.cs</h2><p>它回答：<strong>“我要构建一个什么东西？”</strong></p>
+<ul>
+<li>是游戏客户端、服务器、编辑器，还是一个独立程序？</li>
+<li>目标平台：Win64、Android、iOS…</li>
+<li>构建配置：Development、Shipping、DebugGame…</li>
+<li>这个目标默认启用哪些模块？</li>
+<li>是否使用 Unity Build、Live Coding 等全局设置？</li>
+</ul>
+<p>可以把 <code>Target.cs</code> 理解成 UBT 的入口文件。</p>
+<p>一个项目通常有多个 Target：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MyGame.Target.cs          // 游戏客户端</span><br><span class="line">MyGameEditor.Target.cs    // 编辑器</span><br><span class="line">MyGameServer.Target.cs    // 专用服务器</span><br></pre></td></tr></table></figure>
+
+<p>UBT 启动后会先解析目标对应的 <code>Target.cs</code>，确定“这次要构建什么”。</p>
+<h2 id="二、模块层：Build-cs"><a href="#二、模块层：Build-cs" class="headerlink" title="二、模块层：Build.cs"></a>二、模块层：Build.cs</h2><p>它回答：<strong>“这个模块自己怎么编译？它依赖谁？”</strong></p>
+<p>每个 UE 模块目录下都有一个 <code>*.Build.cs</code>。例如：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Source/MyModule/MyModule.Build.cs</span><br><span class="line">Source/MyModule/Public/...</span><br><span class="line">Source/MyModule/Private/...</span><br></pre></td></tr></table></figure>
+
+<p><code>Build.cs</code> 里描述：</p>
+<ul>
+<li>模块类型：Runtime &#x2F; Editor &#x2F; Developer &#x2F; ThirdParty</li>
+<li>源码路径：Public &#x2F; Private 目录</li>
+<li>依赖的其他模块：<code>PublicDependencyModuleNames</code> &#x2F; <code>PrivateDependencyModuleNames</code></li>
+<li>第三方库路径、宏定义、额外 include path 等</li>
+</ul>
+<p><code>Build.cs</code> 是模块化设计的“边界描述文件”。</p>
+<h2 id="PublicDependency-与-PrivateDependency"><a href="#PublicDependency-与-PrivateDependency" class="headerlink" title="PublicDependency 与 PrivateDependency"></a><code>PublicDependency</code> 与 <code>PrivateDependency</code></h2><p>控制两件事：</p>
+<ol>
+<li><strong>头文件可见性</strong><ul>
+<li>依赖模块的头文件是否对当前模块的下游模块可见？</li>
+</ul>
+</li>
+<li><strong>依赖传播性</strong><ul>
+<li>链接时，这个依赖是否要传递给下游模块？</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><code>PublicDependencyModuleNames</code>：<strong>我的公共头文件里用到了这个模块，所以任何依赖我的模块，也必须能看到它。</strong></li>
+<li><code>PrivateDependencyModuleNames</code>：<strong>我只在 .cpp 或私有头文件里用这个模块，下游模块不需要知道它。</strong></li>
+</ul>
+<p>如果选错：</p>
+<table>
+<thead>
+<tr>
+<th align="left">情况</th>
+<th align="left">症状</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">应该用 Public，却用了 Private</td>
+<td align="left">下游模块编译时找不到某个头文件，报 <code>fatal error C1083: 无法打开包括文件</code></td>
+</tr>
+<tr>
+<td align="left">应该用 Private，却用了 Public</td>
+<td align="left">编译和链接通常能通过，但会导致模块耦合变强、依赖传播变大、编译时间变长，有时还会造成循环依赖</td>
+</tr>
+</tbody></table>
+<p>如果下面的东西出现在你的 Public 头文件中：</p>
+<ul>
+<li>继承的基类</li>
+<li>成员变量类型</li>
+<li>函数参数或返回值类型</li>
+<li>内联函数中调用的其他模块接口</li>
+</ul>
+<p>那么这些类型所在的模块都应该是 PublicDependency。</p>
+<h2 id="三、代码层-：-h-cpp-UHT"><a href="#三、代码层-：-h-cpp-UHT" class="headerlink" title="三、代码层 ： .h &#x2F; .cpp + UHT"></a>三、代码层 ： <code>.h</code> &#x2F; <code>.cpp</code> + UHT</h2><ul>
+<li>UBT 会调用 UHT 扫描 <code>UCLASS</code> &#x2F; <code>USTRUCT</code> &#x2F; <code>UFUNCTION</code> 等宏，生成 <code>*.generated.h</code> 和反射代码。</li>
+<li>这些反射代码最终和普通 C++ 代码一起被平台工具链编译、链接。</li>
+</ul>
+<h1 id="编译类型"><a href="#编译类型" class="headerlink" title="编译类型"></a>编译类型</h1><p>每种编译配置包含两种关键字。第一种表明了引擎以及游戏项目的<em>状态</em>。第二个关键字表明正在编译的<em>目标</em>。</p>
+<p><img src="https://pica.zhimg.com/v2-c9660d193fdc18d204ba0d91ee3150be_1440w.png" alt="img"></p>
+<p><img src="https://pica.zhimg.com/v2-f049c9630ed11b9e7e2e69e502901dc8_1440w.png" alt="img"></p>
+<h1 id="命名约定"><a href="#命名约定" class="headerlink" title="命名约定"></a>命名约定</h1><ul>
+<li><a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1310728&content_type=Article&match_order=1&q=%E6%A8%A1%E7%89%88%E7%B1%BB&zhida_source=entity">模版类</a>以<strong>T</strong>作为前缀，比如TArray,TMap,TSet </li>
+<li>UObject<a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1310728&content_type=Article&match_order=1&q=%E6%B4%BE%E7%94%9F%E7%B1%BB&zhida_source=entity">派生类</a>都以<strong>U</strong>前缀</li>
+<li>AActor派生类都以<strong>A</strong>前缀</li>
+<li>SWidget派生类都以<strong>S</strong>前缀</li>
+<li><a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1310728&content_type=Article&match_order=1&q=%E6%8A%BD%E8%B1%A1%E6%8E%A5%E5%8F%A3&zhida_source=entity">抽象接口</a>以<strong>I</strong>前缀</li>
+<li>枚举以<strong>E</strong>开头</li>
+<li>bool变量以b前缀，如bPendingDestruction</li>
+<li>其他的大部分以F开头，如FString,FName</li>
+<li>typedef的以原型名前缀为准，如typedef TArray FArrayOfMyTypes;</li>
+<li>在编辑器里和C#里，类型名是去掉前缀过的</li>
+</ul>
+
+      </div>
+      
+      
+      <nav class="entry-pagination" aria-label="相邻文章">
+        <a href="/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-Gameplay%E6%9E%B6%E6%9E%84/"><span>较新的文章</span><strong>知识整理-UE-Gameplay架构</strong><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a>
+        <a class="entry-older" href="/2026/12/12/VPN%E4%BB%A3%E7%90%86/"><span>较早的文章</span><strong>无标题</strong><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+      </nav>
+    </div>
+  </div>
+</article>
+</main>
+  
+<footer class="site-footer shell" id="site-footer">
+  <span class="footer-copyright">© 2026 (●ˇ∀ˇ●)</span>
+  
+  
+  <button class="back-top" type="button" aria-label="回到顶部"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+</footer>
+
+  
+  
+</body>
+</html>

@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" class="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>《土豆兄弟》复刻 — Hx&#39;s blog</title>
+  <meta name="description" content="核心战斗实现 从一个空白项目做起，所以先实现核心战斗内容。只有白模，先做角色移动、敌人生成、武器攻击、伤害结算。提示词如下： 基于这个空项目做类似于《土豆兄弟》的核心战斗玩法。 玩法描述： 1、只需要一个场景，里面有一张地图（暗灰色），一个玩家控制的角色（椭圆形白色），有四把近战武器（矩形黄色），敌人（三角形粉色）。…">
+  <meta name="theme-color" content="#fbfaf7">
+  
+  <meta property="og:title" content="《土豆兄弟》复刻 — Hx&#39;s blog">
+  <meta property="og:description" content="核心战斗实现 从一个空白项目做起，所以先实现核心战斗内容。只有白模，先做角色移动、敌人生成、武器攻击、伤害结算。提示词如下： 基于这个空项目做类似于《土豆兄弟》的核心战斗玩法。 玩法描述： 1、只需要一个场景，里面有一张地图（暗灰色），一个玩家控制的角色（椭圆形白色），有四把近战武器（矩形黄色），敌人（三角形粉色）。…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hx&#39;s blog">
+  <meta property="og:url" content="https://huangxinhere.github.io/2026/11/25/%E3%80%8A%E5%9C%9F%E8%B1%86%E5%85%84%E5%BC%9F%E3%80%8B%E5%A4%8D%E5%88%BB/">
+  
+  <meta property="article:published_time" content="2026-11-25T08:23:36.000Z"><meta property="article:modified_time" content="2026-12-14T10:00:47.990Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://huangxinhere.github.io/2026/11/25/%E3%80%8A%E5%9C%9F%E8%B1%86%E5%85%84%E5%BC%9F%E3%80%8B%E5%A4%8D%E5%88%BB/">
+  
+  
+  
+  <link rel="preload" href="/fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/petrona-italic.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="stylesheet" href="/css/style.css?v=549f4330c3fb">
+  
+  <style>:root{--paper:#fbfaf7;--paper-low:#eae1d0;--ink:#342c24;--muted:#6c6052;--accent:#a6402c;--honey:#eccc77;--rule:#e4dfd6;--sans:"Hanken Grotesk", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;--serif:Petrona, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;--container:960px;--prose-width:740px;--profile-width:270px;--about-gap:108px;--toc-width:180px;--article-gap:44px;--body-size:19px;--body-mobile-size:17px;--body-line-height:1.8;--body-mobile-line-height:1.85;--quote-size:21px;--quote-mobile-size:19px;--quote-line-height:1.65;--hero-title-size:clamp(72px, 7.5vw, 96px);--hero-title-mobile-size:clamp(54px, 15vw, 76px);--hero-title-small-size:clamp(48px, 15vw, 58px);--hero-aside-indent:64px;--hero-image-width:min(68vw, 92svh, 980px)}</style>
+  
+  
+  <script type="application/json" id="cosmos-settings">{"labels":{"home":"首页","about":"关于","blog":"文章","archives":"归档","categories":"分类","tags":"标签","all_writing":"所有文章","notes":"随笔","untitled":"无标题","photo":"图片 {number}","explore":"探索","main_navigation":"主导航","open_navigation":"打开导航","close_navigation":"关闭导航","skip_content":"跳至正文","search":"搜索所有文章","clear_search":"清除搜索","search_placeholder":"搜索所有文章…","searching":"正在搜索…","search_found":"找到 {count} 篇文章。","search_truncated":"显示前 {limit} 篇，请添加关键词缩小范围。","search_empty":"没有找到文章，请尝试其他关键词。","search_error":"搜索加载失败，请重试。","retry":"重试","empty":"这里还没有文章。","pagination":"分页","previous":"上一页","next":"下一页","back_blog":"返回文章列表","by":"作者","min_read":"分钟阅读","updated":"更新于","contents":"本页目录","adjacent":"相邻文章","newer":"较新的文章","older":"较早的文章","back_top":"回到顶部","copy":"复制","copy_code":"复制代码","copied":"已复制","code_copied":"代码已复制。","copy_select":"请选中复制","clipboard_error":"剪贴板不可用，请选中代码复制。","contacts":"社交平台与联系方式","email":"邮箱","demo":"示例文章","archive_year":"{year} 年的文章","archive_month":"{year} 年 {month} 月的文章","tag_title":"标签：{tag}","not_found":"页面未找到","not_found_description":"这个页面暂时不存在。","back_home":"返回首页","filter_topics":"按主题筛选文章","search_found_one":"找到 1 篇文章。"},"search":{"enabled":true,"path":"search.json","limit":30},"post":{"back_link":true,"description":true,"author":true,"date":true,"updated":false,"categories":false,"reading_time":true,"toc":true,"toc_depth":3,"toc_numbers":false,"reading_note":"","progress":false,"copy_code":true,"tags":true,"signoff":"","navigation":true,"comments":true},"listing":{"title":"","title_period":false,"categories":false,"counts":true,"excerpts":true,"excerpt_length":90,"date":true,"category":true,"reading_time":false,"aside":"","aside_note":"","signoff":""},"motion":{"enabled":true,"page_transitions":false}}</script>
+  <script defer src="/js/main.js"></script>
+  <script defer src="/js/cosmos-journal.js"></script>
+<style>
+  @font-face {
+    font-family: 'Journal Song';
+    src: local('Source Han Serif SC Regular'), local('SourceHanSerifSC-Regular'), local('Noto Serif SC'), local('NotoSerifSC-Regular');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
+  :root { --reading-font: 'Journal Song', 'Noto Serif SC', 'Songti SC', SimSun, serif; }
+  .index-page .entry p, .entry-meta, .article-body .prose {
+    font-family: var(--reading-font);
+    font-weight: 400;
+  }
+  .article-body .prose em { font-family: inherit; }
+  .index-page .entry p, .index-page .entry-meta {
+    font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif;
+    font-weight: 700;
+  }
+  .article-body .prose blockquote { font-size: 1em; }
+  .site-header.journal-header {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+  }
+  .journal-header .brand {
+    grid-area: 1 / 2;
+    justify-self: center;
+    align-items: center;
+    min-height: 64px;
+    text-align: center;
+  }
+  .journal-search { grid-area: 1 / 3; }
+  .journal-tabs {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: clamp(12px, 3vw, 32px);
+    border-top: 1px solid var(--rule);
+  }
+  .journal-tabs a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-top: 2px;
+    border-bottom: 2px solid transparent;
+    font-size: 14px;
+  }
+  .journal-tabs a:hover, .home-categories a:hover { color: var(--accent); }
+  .journal-tabs a[aria-current] { color: var(--accent); border-bottom-color: currentColor; }
+  .index-heading { padding: 28px 0 12px; }
+  .index-heading h1 { font-size: clamp(28px, 4vw, 36px); }
+  .index-page .index-tools { border: 0; padding: 0; }
+  .journal-columns.with-categories {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 172px;
+    gap: 44px;
+  }
+  .journal-list { min-width: 0; }
+  .home-categories { align-self: start; padding-top: 8px; }
+  .home-categories h2 { font-size: 18px; font-weight: 600; }
+  .home-categories ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  .home-categories summary { display: flex; align-items: baseline; gap: 8px; min-height: 36px; padding: 7px 0; cursor: pointer; font-size: 14px; list-style: none; }
+  .home-categories summary::-webkit-details-marker { display: none; }
+  .home-categories summary::before { content: '›'; width: 10px; flex-shrink: 0; color: var(--muted); }
+  .home-categories details[open] > summary::before { content: '⌄'; }
+  .home-categories summary > span:first-of-type { flex: 1; }
+  .home-categories summary:hover { color: var(--accent); }
+  .home-categories .category-tree .category-tree { margin: 0 0 0 12px; }
+  .home-categories .category-posts { margin: 0 0 8px 18px; }
+  .home-categories .category-posts a { display: block; padding: 5px 0; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .category-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .index-page .index-layout .entry { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px 0; }
+  .index-page .index-layout .entry:has(.entry-cover:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) clamp(78px, 23vw, 150px);
+  }
+  .entry-cover { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 5px; }
+  .index-page .entry h3 { font-size: clamp(19px, 2.5vw, 23px); }
+  .index-page .entry p { margin-top: 5px; }
+  .index-page .entry-meta { margin-top: 7px; }
+  .index-page .entry-arrow { display: none; }
+  .is-post { --container: 1280px; --toc-width: 230px; --article-gap: 72px; }
+  .index-page.without-listing-aside { padding-top: 28px; }
+  .search-collapsible[hidden] { display: none; }
+  .search-collapsible:not([hidden]) { margin-bottom: 24px; }
+  @media (max-width: 720px) {
+    .journal-columns.with-categories { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .home-categories { grid-row: 1; padding-top: 0; }
+    .home-categories > .category-tree { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; margin-top: 2px; }
+    .index-page .index-layout .entry { column-gap: 12px; }
+    .index-page .entry p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  }
+</style>
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Hx's blog" type="application/atom+xml">
+</head>
+<body class="is-post" data-root="/" data-blog="/" data-copy-code="true">
+  
+  <a class="skip-link" href="#main">跳至正文</a>
+  
+
+<header class="site-header shell">
+  <a class="brand" href="/" aria-label="Hx&#39;s blog — 首页"><span class="brand-title"><span>Hx&#39;s blog</span></span></a>
+  <div class="header-actions">
+    <nav id="site-nav" class="site-nav" aria-label="主导航">
+      <a href="/" >首页</a><a href="/categories/" >分类</a><a href="/tags/" >标签</a>
+    </nav>
+    <a class="icon-control" href="/#search" aria-label="搜索所有文章"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
+    <button class="icon-control menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="打开导航"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path class="menu-line menu-line-top" d="M4 8h16"/><path class="menu-line menu-line-bottom" d="M4 16h16"/></svg></button>
+  </div>
+</header>
+
+
+
+  <main id="main" tabindex="-1">
+
+<article class="article-page shell">
+  <header class="article-heading">
+    <a class="link article-back" href="/"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>返回文章列表</a>
+    <h1 data-entry="entry-323032362f31312f32352fe3808ae59c9fe8b186e58584e5bc9fe3808be5a48de588bb2f">《土豆兄弟》复刻</h1>
+    
+    <div class="entry-meta">
+      <span>作者 (●ˇ∀ˇ●)</span>
+      <time datetime="2026-11-25T08:23:36.000Z">2026-11-25</time>
+      
+      
+      <span>4 分钟阅读</span>
+      
+    </div>
+  </header>
+  <div class="article-layout">
+    <aside class="article-margin">
+      <nav class="contents" aria-label="本页目录"><h2>本页目录</h2><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E6%88%98%E6%96%97%E5%AE%9E%E7%8E%B0"><span class="toc-text">核心战斗实现</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%B1%82%E5%92%8C%E5%B1%80%E5%A4%96%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1"><span class="toc-text">数据层和局外系统设计</span></a></li></ol></nav>
+      
+    </aside>
+    <div class="article-body">
+      <div class="prose" data-reading-content>
+        
+        <h1 id="核心战斗实现"><a href="#核心战斗实现" class="headerlink" title="核心战斗实现"></a>核心战斗实现</h1><ol>
+<li><p>从一个空白项目做起，所以先实现核心战斗内容。只有白模，先做角色移动、敌人生成、武器攻击、伤害结算。提示词如下：</p>
+<blockquote>
+<p>基于这个空项目做类似于《土豆兄弟》的核心战斗玩法。</p>
+<p>玩法描述：</p>
+<p>1、只需要一个场景，里面有一张地图（暗灰色），一个玩家控制的角色（椭圆形白色），有四把近战武器（矩形黄色），敌人（三角形粉色）。</p>
+<p>2、敌人刷新：按照固定冷却时间在地图上随机生成多批且每批多个。做成敌人生成请求入队，按照物理帧分帧处理请求。</p>
+<p>3、武器索敌与冷却：玩家有一个范围，动态维护在内的敌人目标列表，如果敌人死亡及时标记并清除目标。玩家武器朝向是每帧计算的。玩家武器自动攻击，有冷却时间。</p>
+<p>4、目前数值：玩家有血量、移动速度、伤害百分比。敌人有血量，移动速度。武器有基础伤害，冷却时间，攻击范围。</p>
+<p>5、伤害判定：武器有挥舞动画，并带有HitBox，敌人和玩家身上有hurtBox，武器进入敌人box就判定伤害，伤害请求进入队列，按顺序消费。敌人只有碰撞才会伤害玩家。玩家有血条在屏幕左上角，敌人实例有血条在下方。敌人受到伤害就触发跳字。以上数据配置暂时都在场景里直接配，敌人&#x2F;跳字都要用对象池。</p>
+<p>需求：在项目里面生成文档文件夹，并创建一个技术文档，分析要实现的功能，然后规划好执行顺序。</p>
+</blockquote>
+</li>
+<li><p>生成的技术文档也补充了一些细节内容，比容生成位置要避让玩家；还做了自动化测试。结果可以直接玩。只需要微调。</p>
+</li>
+<li><p>从反编译项目中迁移一些资源。</p>
+</li>
+<li><p>表现和手感打磨需要进行多轮对话和详细描述进行修正。</p>
+</li>
+</ol>
+<h1 id="数据层和局外系统设计"><a href="#数据层和局外系统设计" class="headerlink" title="数据层和局外系统设计"></a>数据层和局外系统设计</h1><p>开始做配置、数据、局外系统设计，即角色选择、武器选择、难度选择、商店、多个回合、结算系统。</p>
+<p>尝试画出原项目核心数据类和模块类的UML图，也是分为配置、运行和存档，想追查它的效果配置和伤害计算，看看能不能抽象出一套可复用的架构设计理念或框架。让AI分析，结果也涉及太多细节而看不懂。它所涉及的类和字段实在庞杂，理解和学习成本也很高。</p>
+<p>决定动手实践，看看能不能抽象出一套方法论，并且尝试应对更复杂的设计。</p>
+<ol>
+<li><p>根据和G老师的讨论，对于数据层的设计先确定一个拆解依据：<strong>数据的含义是什么、生命周期、如何根据操作&#x2F;进度发生变化</strong>。以下是提示词（经过多轮回答整理）</p>
+<blockquote>
+<p>现在设计数据层和外围系统。</p>
+<p>需求描述：1、数据含义。关于敌人生成，每一个回合有多个波次，每个波次目前是固定间隔出现多批敌人，敌人种类也可配置。关于角色和武器，玩家可在开始前选择一个角色和一把武器。角色和武器可配置。不同角色也有不同词条。武器的暴击率、伤害加成只来源于角色，目前先只增加这两个词条。商店可用材料购买道具，道具有多个词条效果，可以对角色属性进行修改。可重复购买道具，且部分道具有持有上限。重复道具目前算作累加。</p>
+<p>2、数据变化。有配置数据、存档数据、运行时数据。在两个界面选好角色和武器后，进入N个回合的战斗。需要记录战斗进程。一回合战斗结束后会到商店，商店有四个格子，可刷新，可售空，无购买次数限制。购买之后物品生效进入下一回合。每个回合角色生命值自动回满。每回合有倒计时，倒计时结束后如果玩家还存活，则清理场上所有敌人，开始结算材料。通关后只保存该角色最高难度解锁记录。先做五个难度，该难度只要有一个角色通关就解锁下一个难度。如果游戏中途关闭，能恢复到当前回合和商店。</p>
+<p>3、局外系统：一个选角色界面，一个选武器界面，一个商店界面（只有四个格子售卖道具），一个结算界面（展示角色、武器、使用道具）。还要考虑由数据接管到战斗场景的实例。</p>
+<p>4、先只做分析和设计。数据类分哪些，规划原因是什么；模块类分哪些，如何处理逻辑和数据。有不清楚的影响执行的先问我。</p>
+</blockquote>
+</li>
+</ol>
+
+      </div>
+      
+      
+      <nav class="entry-pagination" aria-label="相邻文章">
+        <a href="/2026/11/30/AI%E5%8D%8F%E4%BD%9C%E6%96%B9%E6%B3%95%E6%8E%A2%E7%B4%A2/"><span>较新的文章</span><strong>AI协作方法探索</strong><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a>
+        <a class="entry-older" href="/2026/11/24/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/"><span>较早的文章</span><strong>架构设计</strong><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+      </nav>
+    </div>
+  </div>
+</article>
+</main>
+  
+<footer class="site-footer shell" id="site-footer">
+  <span class="footer-copyright">© 2026 (●ˇ∀ˇ●)</span>
+  
+  
+  <button class="back-top" type="button" aria-label="回到顶部"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+</footer>
+
+  
+  
+</body>
+</html>

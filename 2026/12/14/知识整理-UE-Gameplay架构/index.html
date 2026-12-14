@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" class="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知识整理-UE-Gameplay架构 — Hx&#39;s blog</title>
+  <meta name="description" content="(86 封私信 &amp;#x2F; 6 条消息) 《InsideUE4》GamePlay架构（一）Actor和Component - 知乎 UE 游戏模式框架 总览 继承轴和容器轴 继承轴（左图）——UE 只有一套对象模型： UObject 是地基，提供三大服务：反射、GC、序列化。内存视角：每个 UObject 系对象的开…">
+  <meta name="theme-color" content="#fbfaf7">
+  
+  <meta property="og:title" content="知识整理-UE-Gameplay架构 — Hx&#39;s blog">
+  <meta property="og:description" content="(86 封私信 &amp;#x2F; 6 条消息) 《InsideUE4》GamePlay架构（一）Actor和Component - 知乎 UE 游戏模式框架 总览 继承轴和容器轴 继承轴（左图）——UE 只有一套对象模型： UObject 是地基，提供三大服务：反射、GC、序列化。内存视角：每个 UObject 系对象的开…">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hx&#39;s blog">
+  <meta property="og:url" content="https://huangxinhere.github.io/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-Gameplay%E6%9E%B6%E6%9E%84/">
+  
+  <meta property="article:published_time" content="2026-12-13T16:00:00.000Z"><meta property="article:modified_time" content="2026-12-14T10:00:07.184Z">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://huangxinhere.github.io/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-Gameplay%E6%9E%B6%E6%9E%84/">
+  
+  
+  
+  <link rel="preload" href="/fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/petrona-italic.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="stylesheet" href="/css/style.css?v=549f4330c3fb">
+  
+  <style>:root{--paper:#fbfaf7;--paper-low:#eae1d0;--ink:#342c24;--muted:#6c6052;--accent:#a6402c;--honey:#eccc77;--rule:#e4dfd6;--sans:"Hanken Grotesk", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;--serif:Petrona, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;--container:960px;--prose-width:740px;--profile-width:270px;--about-gap:108px;--toc-width:180px;--article-gap:44px;--body-size:19px;--body-mobile-size:17px;--body-line-height:1.8;--body-mobile-line-height:1.85;--quote-size:21px;--quote-mobile-size:19px;--quote-line-height:1.65;--hero-title-size:clamp(72px, 7.5vw, 96px);--hero-title-mobile-size:clamp(54px, 15vw, 76px);--hero-title-small-size:clamp(48px, 15vw, 58px);--hero-aside-indent:64px;--hero-image-width:min(68vw, 92svh, 980px)}</style>
+  
+  
+  <script type="application/json" id="cosmos-settings">{"labels":{"home":"首页","about":"关于","blog":"文章","archives":"归档","categories":"分类","tags":"标签","all_writing":"所有文章","notes":"随笔","untitled":"无标题","photo":"图片 {number}","explore":"探索","main_navigation":"主导航","open_navigation":"打开导航","close_navigation":"关闭导航","skip_content":"跳至正文","search":"搜索所有文章","clear_search":"清除搜索","search_placeholder":"搜索所有文章…","searching":"正在搜索…","search_found":"找到 {count} 篇文章。","search_truncated":"显示前 {limit} 篇，请添加关键词缩小范围。","search_empty":"没有找到文章，请尝试其他关键词。","search_error":"搜索加载失败，请重试。","retry":"重试","empty":"这里还没有文章。","pagination":"分页","previous":"上一页","next":"下一页","back_blog":"返回文章列表","by":"作者","min_read":"分钟阅读","updated":"更新于","contents":"本页目录","adjacent":"相邻文章","newer":"较新的文章","older":"较早的文章","back_top":"回到顶部","copy":"复制","copy_code":"复制代码","copied":"已复制","code_copied":"代码已复制。","copy_select":"请选中复制","clipboard_error":"剪贴板不可用，请选中代码复制。","contacts":"社交平台与联系方式","email":"邮箱","demo":"示例文章","archive_year":"{year} 年的文章","archive_month":"{year} 年 {month} 月的文章","tag_title":"标签：{tag}","not_found":"页面未找到","not_found_description":"这个页面暂时不存在。","back_home":"返回首页","filter_topics":"按主题筛选文章","search_found_one":"找到 1 篇文章。"},"search":{"enabled":true,"path":"search.json","limit":30},"post":{"back_link":true,"description":true,"author":true,"date":true,"updated":false,"categories":false,"reading_time":true,"toc":true,"toc_depth":3,"toc_numbers":false,"reading_note":"","progress":false,"copy_code":true,"tags":true,"signoff":"","navigation":true,"comments":true},"listing":{"title":"","title_period":false,"categories":false,"counts":true,"excerpts":true,"excerpt_length":90,"date":true,"category":true,"reading_time":false,"aside":"","aside_note":"","signoff":""},"motion":{"enabled":true,"page_transitions":false}}</script>
+  <script defer src="/js/main.js"></script>
+  <script defer src="/js/cosmos-journal.js"></script>
+<style>
+  @font-face {
+    font-family: 'Journal Song';
+    src: local('Source Han Serif SC Regular'), local('SourceHanSerifSC-Regular'), local('Noto Serif SC'), local('NotoSerifSC-Regular');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
+  :root { --reading-font: 'Journal Song', 'Noto Serif SC', 'Songti SC', SimSun, serif; }
+  .index-page .entry p, .entry-meta, .article-body .prose {
+    font-family: var(--reading-font);
+    font-weight: 400;
+  }
+  .article-body .prose em { font-family: inherit; }
+  .index-page .entry p, .index-page .entry-meta {
+    font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif;
+    font-weight: 700;
+  }
+  .article-body .prose blockquote { font-size: 1em; }
+  .site-header.journal-header {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+  }
+  .journal-header .brand {
+    grid-area: 1 / 2;
+    justify-self: center;
+    align-items: center;
+    min-height: 64px;
+    text-align: center;
+  }
+  .journal-search { grid-area: 1 / 3; }
+  .journal-tabs {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: clamp(12px, 3vw, 32px);
+    border-top: 1px solid var(--rule);
+  }
+  .journal-tabs a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-top: 2px;
+    border-bottom: 2px solid transparent;
+    font-size: 14px;
+  }
+  .journal-tabs a:hover, .home-categories a:hover { color: var(--accent); }
+  .journal-tabs a[aria-current] { color: var(--accent); border-bottom-color: currentColor; }
+  .index-heading { padding: 28px 0 12px; }
+  .index-heading h1 { font-size: clamp(28px, 4vw, 36px); }
+  .index-page .index-tools { border: 0; padding: 0; }
+  .journal-columns.with-categories {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 172px;
+    gap: 44px;
+  }
+  .journal-list { min-width: 0; }
+  .home-categories { align-self: start; padding-top: 8px; }
+  .home-categories h2 { font-size: 18px; font-weight: 600; }
+  .home-categories ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  .home-categories summary { display: flex; align-items: baseline; gap: 8px; min-height: 36px; padding: 7px 0; cursor: pointer; font-size: 14px; list-style: none; }
+  .home-categories summary::-webkit-details-marker { display: none; }
+  .home-categories summary::before { content: '›'; width: 10px; flex-shrink: 0; color: var(--muted); }
+  .home-categories details[open] > summary::before { content: '⌄'; }
+  .home-categories summary > span:first-of-type { flex: 1; }
+  .home-categories summary:hover { color: var(--accent); }
+  .home-categories .category-tree .category-tree { margin: 0 0 0 12px; }
+  .home-categories .category-posts { margin: 0 0 8px 18px; }
+  .home-categories .category-posts a { display: block; padding: 5px 0; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .category-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .index-page .index-layout .entry { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px 0; }
+  .index-page .index-layout .entry:has(.entry-cover:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) clamp(78px, 23vw, 150px);
+  }
+  .entry-cover { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 5px; }
+  .index-page .entry h3 { font-size: clamp(19px, 2.5vw, 23px); }
+  .index-page .entry p { margin-top: 5px; }
+  .index-page .entry-meta { margin-top: 7px; }
+  .index-page .entry-arrow { display: none; }
+  .is-post { --container: 1280px; --toc-width: 230px; --article-gap: 72px; }
+  .index-page.without-listing-aside { padding-top: 28px; }
+  .search-collapsible[hidden] { display: none; }
+  .search-collapsible:not([hidden]) { margin-bottom: 24px; }
+  @media (max-width: 720px) {
+    .journal-columns.with-categories { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .home-categories { grid-row: 1; padding-top: 0; }
+    .home-categories > .category-tree { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; margin-top: 2px; }
+    .index-page .index-layout .entry { column-gap: 12px; }
+    .index-page .entry p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  }
+</style>
+
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Hx's blog" type="application/atom+xml">
+</head>
+<body class="is-post" data-root="/" data-blog="/" data-copy-code="true">
+  
+  <a class="skip-link" href="#main">跳至正文</a>
+  
+
+<header class="site-header shell">
+  <a class="brand" href="/" aria-label="Hx&#39;s blog — 首页"><span class="brand-title"><span>Hx&#39;s blog</span></span></a>
+  <div class="header-actions">
+    <nav id="site-nav" class="site-nav" aria-label="主导航">
+      <a href="/" >首页</a><a href="/categories/" >分类</a><a href="/tags/" >标签</a>
+    </nav>
+    <a class="icon-control" href="/#search" aria-label="搜索所有文章"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
+    <button class="icon-control menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="打开导航"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path class="menu-line menu-line-top" d="M4 8h16"/><path class="menu-line menu-line-bottom" d="M4 16h16"/></svg></button>
+  </div>
+</header>
+
+
+
+  <main id="main" tabindex="-1">
+
+<article class="article-page shell">
+  <header class="article-heading">
+    <a class="link article-back" href="/"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>返回文章列表</a>
+    <h1 data-entry="entry-323032362f31322f31342fe79fa5e8af86e695b4e790862d55452d47616d65706c6179e69eb6e69e842f">知识整理-UE-Gameplay架构</h1>
+    
+    <div class="entry-meta">
+      <span>作者 (●ˇ∀ˇ●)</span>
+      <time datetime="2026-12-13T16:00:00.000Z">2026-12-14</time>
+      
+      
+      <span>8 分钟阅读</span>
+      
+    </div>
+  </header>
+  <div class="article-layout">
+    <aside class="article-margin">
+      <nav class="contents" aria-label="本页目录"><h2>本页目录</h2><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#UE-%E6%B8%B8%E6%88%8F%E6%A8%A1%E5%BC%8F%E6%A1%86%E6%9E%B6"><span class="toc-text">UE 游戏模式框架</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E8%A7%88"><span class="toc-text">总览</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%A7%E6%89%BF%E8%BD%B4%E5%92%8C%E5%AE%B9%E5%99%A8%E8%BD%B4"><span class="toc-text">继承轴和容器轴</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E7%9A%84Actor-AInfo"><span class="toc-text">常用的Actor+AInfo</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%B9%E5%99%A8%E8%BD%B4%E7%AE%80%E8%AE%B0"><span class="toc-text">容器轴简记</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%87%E7%89%A9%E4%B9%8B%E6%BA%90%EF%BC%9AUObject"><span class="toc-text">万物之源：UObject</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%89%A9%E4%BD%93%E7%9A%84%E8%A1%A8%E8%BE%BE%EF%BC%9AActor-ActorComponent"><span class="toc-text">物体的表达：Actor+ActorComponent</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Actor"><span class="toc-text">Actor</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Component"><span class="toc-text">Component</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Actor%E4%B8%8EComponent%E7%9A%84%E8%81%94%E7%B3%BB"><span class="toc-text">Actor与Component的联系</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%96%E7%95%8C%E7%9A%84%E8%A1%A8%E8%BE%BE%EF%BC%9AUWorld-ULevel"><span class="toc-text">世界的表达：UWorld+ULevel</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#ULevel"><span class="toc-text">ULevel</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#UWorld"><span class="toc-text">UWorld</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%96%E7%95%8C%E4%B9%8B%E4%B8%8A%EF%BC%9AUGameInstance-UEngine"><span class="toc-text">世界之上：UGameInstance + UEngine</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#WorldContext"><span class="toc-text">WorldContext</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#UGameInstance"><span class="toc-text">UGameInstance</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#UEngine"><span class="toc-text">UEngine</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#UE%E6%B8%B8%E6%88%8F%E4%B8%96%E7%95%8C%E6%8B%89%E8%B5%B7%E6%B5%81%E7%A8%8B"><span class="toc-text">UE游戏世界拉起流程</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#UE-%E6%B8%B8%E6%88%8F%E6%A8%A1%E5%BC%8F%E4%B8%AD%E7%9A%84%E9%87%8D%E8%A6%81%E5%AF%B9%E8%B1%A1"><span class="toc-text">UE 游戏模式中的重要对象</span></a></li></ol></nav>
+      
+    </aside>
+    <div class="article-body">
+      <div class="prose" data-reading-content>
+        
+        <p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/22833151">(86 封私信 &#x2F; 6 条消息) 《InsideUE4》GamePlay架构（一）Actor和Component - 知乎</a></p>
+<h1 id="UE-游戏模式框架"><a href="#UE-游戏模式框架" class="headerlink" title="UE 游戏模式框架"></a>UE 游戏模式框架</h1><h2 id="总览"><a href="#总览" class="headerlink" title="总览"></a>总览</h2><p><img src="/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-Gameplay%E6%9E%B6%E6%9E%84/image-20260916142753309.png" alt="image-20260916142753309"></p>
+<h3 id="继承轴和容器轴"><a href="#继承轴和容器轴" class="headerlink" title="继承轴和容器轴"></a>继承轴和容器轴</h3><p><img src="/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-Gameplay%E6%9E%B6%E6%9E%84/image-20260916150023826.png" alt="image-20260916150023826"></p>
+<p><strong>继承轴（左图）——UE 只有一套对象模型：</strong></p>
+<ul>
+<li><strong>UObject 是地基</strong>，提供三大服务：反射、GC、序列化。内存视角：每个 UObject 系对象的开头都有一段“户口页”——类指针、名字、Outer 指针、对象标志位、GC 索引。蓝图能认识你、属性能自动复制、存档读档，全靠这段。</li>
+<li><strong>Actor &#x3D; “能放进世界的东西”</strong>：被某个 Level 的 Actor 数组登记、有 BeginPlay&#x2F;EndPlay 生命周期、能 Tick、有网络复制通道。</li>
+<li><strong>Component 把“组合优于继承”贯彻到什么程度？</strong> Actor 连自己的“位置”都没有——Transform 存在 RootComponent（USceneComponent）里。而 GameMode&#x2F;GameState&#x2F;PlayerState 走的 AInfo 这条线连场景组件都不挂，是“最瘦”的 Actor：除了户口页和 Actor 登记信息，几乎不剩什么。</li>
+</ul>
+<p><strong>容器轴（右图）——世界是怎么一层层装起来的：</strong></p>
+<p>Engine（进程）→ GameInstance（跨切图常驻，存会话和 LocalPlayer）→ FWorldContext → World（一场游戏的世界）→ Level（地图块，一个 <code>TArray&lt;AActor*&gt;</code>，连关卡蓝图都是个 Actor）→ Actor → Component。</p>
+<ul>
+<li><strong>为什么需要 WorldContext</strong>：一个进程里可能同时有多个 World（编辑器里开两个 PIE 窗口试试），它就是记录“哪个 World 归哪个 GameInstance、正在做什么 travel”的账本。</li>
+<li>顺手一个面试细节：它<strong>没</strong>被做成 UObject——说明“万物皆 UObject”其实是“需要被反射&#x2F;GC&#x2F;序列化照顾的，才值得做 UObject”。</li>
+</ul>
+<h3 id="常用的Actor-AInfo"><a href="#常用的Actor-AInfo" class="headerlink" title="常用的Actor+AInfo"></a><strong>常用的Actor+AInfo</strong></h3><p><img src="/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-Gameplay%E6%9E%B6%E6%9E%84/image-20260916150825485.png" alt="image-20260916150825485"></p>
+<blockquote>
+<p>面试一句话「GameMode 定规则、只在服务器；GameState 存全场状态、广播给所有人；PlayerController 一人一条专线；PlayerState 广播玩家数据——它们全都只是 Actor。</p>
+</blockquote>
+<p><strong>为什么这四件套要做成 Actor，而不是 UObject？</strong></p>
+<p>因为 World 已经造好了一整套机器：登记进 Level、生命周期、Tick、复制通道。规则和状态直接做成 Actor，就能原样复用这套机器，不用为它们发明第二套容器。这就是“为什么 GameMode 继承 AActor”的标准答法——不是因为它们要“出现在场景里”，而是它们需要<strong>活在世界里</strong>。</p>
+<h3 id="容器轴简记"><a href="#容器轴简记" class="headerlink" title="容器轴简记"></a>容器轴简记</h3><p><img src="/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-Gameplay%E6%9E%B6%E6%9E%84/image-20260916152410960.png" alt="image-20260916152410960"></p>
+<ul>
+<li>每层含义</li>
+</ul>
+<ol>
+<li><strong>UEngine</strong>——进程总管。一个进程一个 GEngine，管渲染&#x2F;音频等全局系统，掌管所有 WorldContext。开机活到关机。</li>
+<li><strong>UGameInstance</strong>——“这一局”。跨切地图常驻，存 LocalPlayer、在线会话。<strong>跨关卡数据放哪的答案就是这</strong>。进游戏活到退游戏。</li>
+<li><strong>FWorldContext</strong>——接线账本。结构体、非 UObject。一个进程可能同时有多个 World（编辑器多 PIE 窗口），它登记“哪个 World 归哪个 GameInstance、正在做什么 travel”。</li>
+<li><strong>UWorld</strong>——世界。持有 PersistentLevel + 一堆流送 Level、GameState、网络驱动。<strong>切地图 &#x3D; 把 World 推倒重建</strong>。</li>
+<li><strong>ULevel</strong>——地图块。核心就是一个 <code>TArray&lt;AActor*&gt;</code>，外加关卡蓝图（它自己也是 Actor）。</li>
+<li><strong>AActor</strong>——世界里的一个“存在”。生命周期、Tick、复制通道；连位置都存在 RootComponent 里。</li>
+<li><strong>UActorComponent</strong>——功能零件。移动&#x2F;渲染&#x2F;碰撞全靠挂件，Actor 只是壳。</li>
+</ol>
+<ul>
+<li><p><strong>拥有关系</strong>：1 个 Engine → 每局 1 个 GameInstance → 几个 World → 每世界 1 块持久 Level + N 块流送 → 几万个 Actor → 几十万个 Component，一座金字塔。【要结合实践才能有具象化的理解】</p>
+</li>
+<li><p><strong>生命周期</strong>：切换关卡时，World 以下灰飞烟灭，上面纹丝不动。</p>
+</li>
+</ul>
+<blockquote>
+<p>World与Level的区别：Level 是资产（地图文件），World 是运行时容器，流送&#x2F;World Partition 就是“多块 Level 拼一个 World”</p>
+</blockquote>
+<h2 id="万物之源：UObject"><a href="#万物之源：UObject" class="headerlink" title="万物之源：UObject"></a>万物之源：UObject</h2><p>UClass是UObject的部分，其中UObject提供了元数据、反射生成、GC垃圾回收、序列化、编辑器可见，因此UE可以通过Class Default Object等构建一个Object运行的世界。</p>
+<p><img src="https://pic1.zhimg.com/v2-750c05a282e8784c3af5815a481d549e_1440w.jpg" alt="img"></p>
+<h2 id="物体的表达：Actor-ActorComponent"><a href="#物体的表达：Actor-ActorComponent" class="headerlink" title="物体的表达：Actor+ActorComponent"></a>物体的表达：Actor+ActorComponent</h2><h3 id="Actor"><a href="#Actor" class="headerlink" title="Actor"></a>Actor</h3><p>Actor派生自UObject。拥有一些独特机制：Replication（网络复制）,<a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1318397&content_type=Article&match_order=1&q=Spawn&zhida_source=entity">Spawn</a>，Tick(有了心跳)等。</p>
+<p><img src="https://pic3.zhimg.com/v2-9348f6bdadbe382a505aff9be7d5d99e_1440w.jpg" alt="img"></p>
+<blockquote>
+<p><strong>为何Actor不像GameObject一样自带Transform?</strong></p>
+<ul>
+<li>更为抽象的代表着“世界的某种信息、状态、规则”；</li>
+<li>偏向于C++的哲学“不为你不需要的东西付代价”；</li>
+<li>获取transform的一些方法？</li>
+</ul>
+</blockquote>
+<h3 id="Component"><a href="#Component" class="headerlink" title="Component"></a>Component</h3><p><strong>Component</strong>可组装到Actor的“技能”。</p>
+<ul>
+<li><p><code>TSet&lt;UActorComponent*&gt; OwnedComponents</code> 保存着这个Actor所拥有的所有Component,一般其中会有一个SceneComponent作为RootComponent。</p>
+</li>
+<li><p><code>TArray&lt;UActorComponent*&gt; InstanceComponents</code> 保存着实例化的Components。</p>
+<blockquote>
+<p>两者的关系还要再研究一下</p>
+</blockquote>
+</li>
+<li><p>一个Actor若想可以被放进Level里，就必须实例化<code>USceneComponent* RootComponent</code>。<code>SceneComponent</code>是最重要的一个Component，提供了两大能力：一是Transform，二是SceneComponent的互相嵌套。</p>
+<p><img src="https://pic1.zhimg.com/v2-91234c7d5bc32dd04c7221ac9dcc56d0_1440w.jpg" alt="img"></p>
+<blockquote>
+<p>什么是嵌套？为什么要嵌套？为什么只有SceneComponent可以嵌套？描述了一种父子关系？</p>
+</blockquote>
+</li>
+</ul>
+<p>以下是component家族：</p>
+<p><img src="https://picx.zhimg.com/v2-825217f7dc7b7f3ce2068433b037dfb7_1440w.jpg" alt="img"></p>
+<h3 id="Actor与Component的联系"><a href="#Actor与Component的联系" class="headerlink" title="Actor与Component的联系"></a>Actor与Component的联系</h3><p>在UE里，Actor之间的父子关系却是通过Component确定的。同一般的Parent:AddChild操作原语不同，UE里是通过Child:AttachToActor或Child:AttachToComponent来创建父子连接的。</p>
+<p>一个Actor可是可以带有多个SceneComponent的，这意味着一个Actor是可以带有多个Transform“锚点”的。创建父子时，你到底是要把当前Actor当作对方哪个SceneComponent的子？</p>
+<p>所以Actor父子之间的“关系”其实隐含了许多数据，而这些数据都是在Component上提供的。Actor其实更像是一个容器，只提供了基本的创建销毁，网络复制，事件触发等一些逻辑性的功能，而把父子的关系维护都交给了具体的Component，所以更准确的说，其实是不同Actor的SceneComponent之间有父子关系，而Actor本身其实并不太关心。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">AActor::AttachToActor</span><span class="params">(AActor* ParentActor, <span class="type">const</span> FAttachmentTransformRules&amp; AttachmentRules, FName SocketName)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (RootComponent &amp;&amp; ParentActor)</span><br><span class="line">    &#123;</span><br><span class="line">        USceneComponent* ParentDefaultAttachComponent = ParentActor-&gt;<span class="built_in">GetDefaultAttachComponent</span>();</span><br><span class="line">        <span class="keyword">if</span> (ParentDefaultAttachComponent)</span><br><span class="line">        &#123;</span><br><span class="line">            RootComponent-&gt;<span class="built_in">AttachToComponent</span>(ParentDefaultAttachComponent, AttachmentRules, SocketName);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">AActor::AttachToComponent</span><span class="params">(USceneComponent* Parent, <span class="type">const</span> FAttachmentTransformRules&amp; AttachmentRules, FName SocketName)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (RootComponent &amp;&amp; Parent)</span><br><span class="line">    &#123;</span><br><span class="line">        RootComponent-&gt;<span class="built_in">AttachToComponent</span>(Parent, AttachmentRules, SocketName);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h2 id="世界的表达：UWorld-ULevel"><a href="#世界的表达：UWorld-ULevel" class="headerlink" title="世界的表达：UWorld+ULevel"></a>世界的表达：UWorld+ULevel</h2><h3 id="ULevel"><a href="#ULevel" class="headerlink" title="ULevel"></a>ULevel</h3><p><img src="https://pic1.zhimg.com/v2-bca44e1f846c37b12f08bc0a6659b4ae_r.jpg" alt="img"></p>
+<ul>
+<li><p><code>ALevelScriptActor</code>：允许我们在关卡里编写脚本，可以对本关卡里的所有Actor通过名字呼之则来，关卡蓝图实际上就代表着该片大陆上的运行规则。【还没见过？</p>
+</li>
+<li><p><code>AInfo</code>：记录着本Level的各种规则属性</p>
+<ul>
+<li><p>AWorldSettings：正如没有SceneComponent的Actor一样，无法被放入场景，但依然起作用。</p>
+<p><img src="https://pica.zhimg.com/v2-570955742351c933a4bc3cdf822830f2_1440w.jpg" alt="img"></p>
+<blockquote>
+<p>注意，Actors里也保存着AWorldSettings和ALevelScriptActor的指针，所以Actors实际上确实是保存了所有Actor。【Actors存在哪里？可能是在Level里……保存了所有Actor？这和Unity好像不一样】</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li><p><strong>Actors</strong>：AWorldSettings要放进在Actors[0]的位置；把那些“非网络”的Actor放在前面，而把“网络可复制”的Actor们放在后面，然后加一个起始索引标记。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">ULevel::SortActorList</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="comment">//[...]</span></span><br><span class="line">    TArray&lt;AActor*&gt; NewActors;</span><br><span class="line">    TArray&lt;AActor*&gt; NewNetActors;</span><br><span class="line">    NewActors.<span class="built_in">Reserve</span>(Actors.<span class="built_in">Num</span>());</span><br><span class="line">    NewNetActors.<span class="built_in">Reserve</span>(Actors.<span class="built_in">Num</span>());</span><br><span class="line">    <span class="comment">// The WorldSettings tries to stay at index 0</span></span><br><span class="line">    NewActors.<span class="built_in">Add</span>(WorldSettings);</span><br><span class="line">    <span class="comment">// Add non-net actors to the NewActors immediately, cache off the net actors to Append after</span></span><br><span class="line">    <span class="keyword">for</span> (AActor* Actor : Actors)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">if</span> (Actor != <span class="literal">nullptr</span> &amp;&amp; Actor != WorldSettings &amp;&amp; !Actor-&gt;<span class="built_in">IsPendingKill</span>())</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">if</span> (<span class="built_in">IsNetActor</span>(Actor))</span><br><span class="line">            &#123;</span><br><span class="line">                NewNetActors.<span class="built_in">Add</span>(Actor);</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">else</span></span><br><span class="line">            &#123;</span><br><span class="line">                NewActors.<span class="built_in">Add</span>(Actor);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    iFirstNetRelevantActor = NewActors.<span class="built_in">Num</span>();</span><br><span class="line">    NewActors.<span class="built_in">Append</span>(<span class="built_in">MoveTemp</span>(NewNetActors));</span><br><span class="line">    Actors = <span class="built_in">MoveTemp</span>(NewActors);   <span class="comment">// Replace with sorted list.</span></span><br><span class="line">    <span class="comment">// Add all network actors to the owning world</span></span><br><span class="line">    <span class="comment">//[...]</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h3 id="UWorld"><a href="#UWorld" class="headerlink" title="UWorld"></a>UWorld</h3><ul>
+<li><strong>拼装组合</strong></li>
+</ul>
+<p>可以用<code>SubLevel</code>的方式把levels拼装起来。</p>
+<p><img src="https://pica.zhimg.com/v2-dfd6bc119d32cc4f9f958b682bd0d480_r.jpg" alt="img"></p>
+<p>也支持<code>WorldComposition</code>的方式自动把项目里的所有Level都组合起来，并设置摆放位置：</p>
+<p><img src="https://pic3.zhimg.com/v2-9119eecdae3bebffc8e306f41995a68c_1440w.jpg" alt="img"></p>
+<ul>
+<li><strong>加载控制</strong></li>
+</ul>
+<p>每个World支持一个PersistentLevel和多个其他Level：</p>
+<p><img src="https://pic4.zhimg.com/v2-41963e6f39bcefb2d799d31bec703759_1440w.png" alt="img"></p>
+<p>Persistent的意思是一开始就加载进World，Streaming是后续动态加载的意思。</p>
+<p><code>Levels</code>里保存有所有的当前已经加载的Level，<code>StreamingLevels</code>保存整个World的Levels配置列表。PersistentLevel和CurrentLevel只是个快速引用。在编辑器里编辑的时候，CurrentLevel可以指向其他Level，但运行时CurrentLevel只能是指向PersistentLevel。</p>
+<h2 id="世界之上：UGameInstance-UEngine"><a href="#世界之上：UGameInstance-UEngine" class="headerlink" title="世界之上：UGameInstance + UEngine"></a>世界之上：UGameInstance + UEngine</h2><h3 id="WorldContext"><a href="#WorldContext" class="headerlink" title="WorldContext"></a>WorldContext</h3><p>一个World管理多个Level，并负责它们的加载释放。那么，问题来了，一个游戏里是只有一个World吗？</p>
+<p>答案是否定的，首先World就不是只有一种类型，比如编辑器本身就也是一个World，里面显示的游戏场景也是一个World，这两个World互相协作构成了我们的编辑体验。然后点播放的时候，引擎又可以生成新的类型World来让我们测试。简单来说，UE其实是一个平行宇宙世界观。</p>
+<p>以下是一些世界类型：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">namespace</span> EWorldType</span><br><span class="line">&#123;</span><br><span class="line">	<span class="keyword">enum</span> <span class="title class_">Type</span></span><br><span class="line">	&#123;</span><br><span class="line">		None,		<span class="comment">// An untyped world, in most cases this will be the vestigial worlds of streamed in sub-levels</span></span><br><span class="line">		Game,		<span class="comment">// The game world</span></span><br><span class="line">		Editor,		<span class="comment">// A world being edited in the editor</span></span><br><span class="line">		PIE,		<span class="comment">// A Play In Editor world</span></span><br><span class="line">		Preview,	<span class="comment">// A preview world for an editor tool</span></span><br><span class="line">		Inactive	<span class="comment">// An editor world that was loaded but not currently being edited in the level editor</span></span><br><span class="line">	&#125;;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>（之前理解Game是Game、Editor是Editor，这里反而理解成平行的“World”。）</p>
+<p>而UE用来管理和跟踪这些World的工具就是WorldContext：</p>
+<p><img src="https://pic4.zhimg.com/v2-5ded56be67f4082ee7f77a0c3fa0960f_1440w.png" alt="img"></p>
+<p>FWorldContext保存着ThisCurrentWorld来指向当前的World。而当需要从一个World切换到另一个World的时候（比如说当点击播放时，就是从Preview切换到PIE），FWorldContext就用来保存切换过程信息和目标World上下文信息。</p>
+<p>所以一般在切换的时候，比如OpenLevel，也都会需要传FWorldContext的参数。一般就来说，对于独立运行的游戏，WorldContext只有唯一个。而对于<a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1452434&content_type=Article&match_order=1&q=%E7%BC%96%E8%BE%91%E5%99%A8%E6%A8%A1%E5%BC%8F&zhida_source=entity">编辑器模式</a>，则是一个WorldContext给编辑器，一个WorldContext给PIE（Play In Editor）的World。一般来说我们不需要直接操作到这个类，引擎内部已经处理好各种World的协作。</p>
+<p>不仅如此，同时FWorldContext还保存着World里Level切换的上下文：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">struct</span> <span class="title class_">FWorldContext</span></span><br><span class="line">&#123;</span><br><span class="line">    [...]</span><br><span class="line">	TEnumAsByte&lt;EWorldType::Type&gt;	WorldType;</span><br><span class="line"></span><br><span class="line">	FSeamlessTravelHandler SeamlessTravelHandler;</span><br><span class="line"></span><br><span class="line">	FName ContextHandle;</span><br><span class="line"></span><br><span class="line">	<span class="comment">/** URL to travel to for pending client connect */</span></span><br><span class="line">	FString TravelURL;</span><br><span class="line"></span><br><span class="line">	<span class="comment">/** TravelType for pending client connects */</span></span><br><span class="line">	uint8 TravelType;</span><br><span class="line"></span><br><span class="line">	<span class="comment">/** URL the last time we traveled */</span></span><br><span class="line">	<span class="built_in">UPROPERTY</span>()</span><br><span class="line">	<span class="keyword">struct</span> <span class="title class_">FURL</span> LastURL;</span><br><span class="line"></span><br><span class="line">	<span class="comment">/** last server we connected to (for &quot;reconnect&quot; command) */</span></span><br><span class="line">	<span class="built_in">UPROPERTY</span>()</span><br><span class="line">	<span class="keyword">struct</span> <span class="title class_">FURL</span> LastRemoteURL;</span><br><span class="line"></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里的TravelURL和TravelType就是负责设定下一个Level的目标和转换过程。</p>
+<p>总而言之，WorldContext既负责World之间切换的上下文，也负责Level之间切换的操作信息。</p>
+<h3 id="UGameInstance"><a href="#UGameInstance" class="headerlink" title="UGameInstance"></a>UGameInstance</h3><p>GameInstance里会保存着当前的WorldConext和其他整个游戏的信息。明白了GameInstance是比World更高的层次之后，我们也就能明白为何那些独立于Level的	逻辑或数据要在GameInstance中存储了。</p>
+<p><img src="https://pic2.zhimg.com/v2-36b45a7b36ac77d978719bc6fe8db17b_1440w.png" alt="img"></p>
+<h3 id="UEngine"><a href="#UEngine" class="headerlink" title="UEngine"></a>UEngine</h3><p><img src="https://pica.zhimg.com/v2-94d1f4e3750b6f4fd09d02b20bc980b0_1440w.png" alt="img"></p>
+<p>此处UEngine分化出了两个子类：UGameEngine和<a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1452434&content_type=Article&match_order=1&q=UEditorEngine&zhida_source=entity">UEditorEngine</a>。</p>
+<p>众所周知，UE的编辑器也是UE用自己的引擎渲染出来的，采用的也是Slate那套UI框架。好处有很多，比如跨平台比较统一，UI框架可以复用一套控件库，Dogfood等等，此处不再细讲。所以本质上来说，UE的编辑器其实也是个游戏！我们是在编辑器这个游戏里面创造我们自己的另一个游戏。话虽如此，但比较编辑器和游戏还是有一定差别的，所以UE会在不同模式下根据编译环境而采用不同的具体<a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=1452434&content_type=Article&match_order=1&q=Engine%E7%B1%BB&zhida_source=entity">Engine类</a>，而在基类UEngine里通过一个WorldList保存了所有的World。</p>
+<h2 id="UE游戏世界拉起流程"><a href="#UE游戏世界拉起流程" class="headerlink" title="UE游戏世界拉起流程"></a>UE游戏世界拉起流程</h2><p><img src="/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-Gameplay%E6%9E%B6%E6%9E%84/image-20260916142817023.png" alt="image-20260916142817023"></p>
+<h1 id="UE-游戏模式中的重要对象"><a href="#UE-游戏模式中的重要对象" class="headerlink" title="UE 游戏模式中的重要对象"></a>UE 游戏模式中的重要对象</h1>
+      </div>
+      
+      
+      <nav class="entry-pagination" aria-label="相邻文章">
+        <a href="/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-UMG/"><span>较新的文章</span><strong>知识整理-UE-UMG</strong><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a>
+        <a class="entry-older" href="/2026/12/14/%E7%9F%A5%E8%AF%86%E6%95%B4%E7%90%86-UE-%E7%BC%96%E8%AF%91%E5%92%8C%E6%89%A7%E8%A1%8C/"><span>较早的文章</span><strong>知识整理-UE-编译和执行</strong><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+      </nav>
+    </div>
+  </div>
+</article>
+</main>
+  
+<footer class="site-footer shell" id="site-footer">
+  <span class="footer-copyright">© 2026 (●ˇ∀ˇ●)</span>
+  
+  
+  <button class="back-top" type="button" aria-label="回到顶部"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+</footer>
+
+  
+  
+</body>
+</html>
